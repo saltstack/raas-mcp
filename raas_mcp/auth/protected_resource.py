@@ -4,7 +4,8 @@ Publishes the Protected Resource Metadata document so that MCP clients and
 OAuth-aware tools can discover the token endpoint(s) automatically.
 
 The document contains:
-- ``resource``: canonical URI of this protected resource (from ``request.base_url``)
+- ``resource``: canonical URI of this protected resource (``cfg.public_url`` when set,
+  otherwise ``request.base_url``)
 - ``authorization_servers``: list of authorization server URIs;
     always contains ``<resource>/token`` first (opaque Basic-Auth path);
     when VIDB is enabled, also contains the VIDB issuer URL (OIDC SSO path).
@@ -36,14 +37,14 @@ def build_protected_resource_handler(
     Parameters
     ----------
     cfg:
-        HTTP server configuration; used to read ``vidb_issuer_url``.
+        HTTP server configuration; used to read ``public_url`` and ``vidb_issuer_url``.
     vidb_validator:
         Optional VIDB JWT validator; when ``_is_enabled`` and ``cfg.vidb_issuer_url``
         is set, the VIDB issuer URL is appended to ``authorization_servers``.
     """
 
     async def protected_resource_handler(request: Request) -> Response:
-        resource = str(request.base_url).rstrip("/")
+        resource = cfg.public_url or str(request.base_url).rstrip("/")
 
         # First entry is always the server's own opaque /token endpoint.
         authorization_servers = [f"{resource}/token"]

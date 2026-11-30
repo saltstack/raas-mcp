@@ -64,6 +64,9 @@ async def _run_http() -> None:
         host="0.0.0.0",
         port=cfg.mcp_port,
         log_level="info",
+        # uvicorn trusts X-Forwarded-* only from 127.0.0.1 by default; behind an
+        # ingress the scheme would otherwise be seen as http.
+        **({"forwarded_allow_ips": cfg.forwarded_allow_ips} if cfg.forwarded_allow_ips else {}),
         **ssl_kwargs,
     )
     metrics_config = uvicorn.Config(

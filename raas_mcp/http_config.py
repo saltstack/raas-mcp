@@ -18,6 +18,11 @@ MAX_RAAS_TIMEOUT_SECONDS        cap on long-running RaaS calls (default: 60)
 TLS_ENABLED                     "true"/"1" to enable direct TLS (default: false)
 TLS_CERT_PATH                   path to PEM certificate for direct TLS
 TLS_KEY_PATH                    path to PEM private key for direct TLS
+PUBLIC_URL                      externally visible base URL of this server, e.g.
+                                https://raas-mcp.example.com (default: derived from the
+                                request).  Set it when TLS ends at an ingress/proxy.
+FORWARDED_ALLOW_IPS             comma-separated proxy IPs (or "*") whose X-Forwarded-*
+                                headers uvicorn trusts (default: 127.0.0.1)
 VIDB_ISSUER_URL                 VIDB OIDC issuer URL for SSO JWT validation
                                 (empty string or absent = VIDB path disabled)
 VIDB_JWKS_REFRESH               JWKS cache TTL in seconds (default: 43200 = 12 h)
@@ -27,6 +32,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass, field
+from urllib.parse import urlparse
 
 
 @dataclass
@@ -59,6 +65,12 @@ class HttpServerConfig:
     tls_enabled: bool = False
     tls_cert_path: str | None = None
     tls_key_path: str | None = None
+
+    # Reverse-proxy awareness.  public_url overrides the base URL advertised in
+    # the protected-resource metadata; forwarded_allow_ips tells uvicorn which
+    # proxies' X-Forwarded-Proto/Host headers to trust.
+    public_url: str | None = None
+    forwarded_allow_ips: str | None = None
 
     # OIDC / VIDB JWT SSO authentication (optional — disabled when issuer URL absent)
     vidb_issuer_url: str | None = None
@@ -131,6 +143,15 @@ def load() -> HttpServerConfig:
         if not tls_key_path:
             raise ValueError("TLS_KEY_PATH must be set when TLS_ENABLED=true")
 
+    public_url: str | None = _str_env("PUBLIC_URL").rstrip("/") or None
+    if public_url is not None:
+        parsed = urlparse(public_url)
+        if parsed.scheme not in ("http", "https") or not parsed.netloc:
+            raise ValueError(
+                f"PUBLIC_URL must be an absolute http(s) URL; got: {public_url!r}"
+            )
+    forwarded_allow_ips = _str_env("FORWARDED_ALLOW_IPS") or None
+
     # VIDB / OIDC SSO configuration (optional)
     # Treat empty string (rendered by Helm ConfigMap when not configured) as None.
     vidb_issuer_url: str | None = _str_env("VIDB_ISSUER_URL") or None
@@ -167,6 +188,8 @@ def load() -> HttpServerConfig:
         tls_enabled=tls_enabled,
         tls_cert_path=tls_cert_path,
         tls_key_path=tls_key_path,
+        public_url=public_url,
+        forwarded_allow_ips=forwarded_allow_ips,
         vidb_issuer_url=vidb_issuer_url,
         vidb_jwks_refresh_interval_seconds=vidb_jwks_refresh,
     )

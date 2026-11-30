@@ -200,6 +200,8 @@ HTTPS, helper script, static token and OAuth/OIDC options, troubleshooting - is 
 | `METRICS_PORT` | `9090` | Port for Prometheus /metrics |
 | `TOKEN_TTL_SECONDS` | `3600` | Bearer token lifetime |
 | `CORS_ALLOWED_ORIGINS` | (empty) | Comma-separated CORS origins |
+| `PUBLIC_URL` | (empty) | Externally visible base URL, e.g. `https://raas-mcp.example.com`. Advertised as `resource` in `/.well-known/oauth-protected-resource`; MCP clients reject the server if it differs from the URL they connect to. Set it when TLS ends at an ingress/proxy (Helm: `config.publicUrl`) |
+| `FORWARDED_ALLOW_IPS` | (empty = `127.0.0.1`) | Proxy IPs (or `*`) whose `X-Forwarded-*` headers are trusted (Helm: `config.forwardedAllowIps`) |
 | `KEEPALIVE_INTERVAL` | `15` | SSE keepalive interval (seconds) |
 | `PRESTOP_DRAIN_SECONDS` | `15` | Pre-SIGTERM drain grace period |
 | `TLS_ENABLED` | `false` | Direct TLS (prefer Ingress TLS) |

@@ -57,6 +57,15 @@ config:
   prestopDrainSeconds: 15
   maxRaasTimeoutSeconds: 60
 
+  # Externally visible base URL (e.g. https://raas-mcp.example.com). Advertised
+  # as "resource" in /.well-known/oauth-protected-resource; clients reject the
+  # server if it differs from the URL they connect to. Set it when TLS ends at
+  # the ingress. Empty = derive from the request.
+  publicUrl: ""
+  # Proxy IPs (or "*") whose X-Forwarded-* headers uvicorn trusts. Empty = uvicorn
+  # default (127.0.0.1 only).
+  forwardedAllowIps: ""
+
   # Tool filtering (comma-separated; empty = all tools allowed)
   allowedTools: ""
   # Approval gate (comma-separated; empty = no gate)

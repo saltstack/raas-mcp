@@ -194,3 +194,28 @@ def test_vidb_issuer_url_localhost_http_accepted(monkeypatch):
 
     cfg = load()
     assert cfg.vidb_issuer_url == "http://localhost/oidc/t1"
+
+
+def test_public_url_and_forwarded_ips(monkeypatch):
+    monkeypatch.setenv("RAAS_URL", "http://raas.test")
+    monkeypatch.setenv("PUBLIC_URL", "https://mcp.example.com:30443/")
+    monkeypatch.setenv("FORWARDED_ALLOW_IPS", "*")
+    cfg = load()
+    assert cfg.public_url == "https://mcp.example.com:30443"
+    assert cfg.forwarded_allow_ips == "*"
+
+
+def test_public_url_defaults_to_none(monkeypatch):
+    monkeypatch.setenv("RAAS_URL", "http://raas.test")
+    monkeypatch.delenv("PUBLIC_URL", raising=False)
+    monkeypatch.delenv("FORWARDED_ALLOW_IPS", raising=False)
+    cfg = load()
+    assert cfg.public_url is None
+    assert cfg.forwarded_allow_ips is None
+
+
+def test_public_url_invalid_raises(monkeypatch):
+    monkeypatch.setenv("RAAS_URL", "http://raas.test")
+    monkeypatch.setenv("PUBLIC_URL", "mcp.example.com")
+    with pytest.raises(ValueError, match="PUBLIC_URL"):
+        load()

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Fixed `/.well-known/oauth-protected-resource` advertising `http://` when TLS
+  ends at an ingress, which made MCP clients reject the server ("Protected
+  resource ... does not match expected ..."). Added `PUBLIC_URL`
+  (`config.publicUrl`) to set the advertised base URL explicitly and
+  `FORWARDED_ALLOW_IPS` (`config.forwardedAllowIps`) to trust the proxy's
+  `X-Forwarded-*` headers.
+
 - Fixed the HTTP server stalling while RaaS answers slowly: the `/token` credential
   check and the per-request RaaS login and RPC in the dispatcher are synchronous
   (`httpx.Client`) but ran inside async handlers, so one slow RaaS call blocked the
