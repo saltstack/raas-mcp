@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Fixed `/.well-known/oauth-protected-resource` advertising `http://` when TLS
+  ends at an ingress, which made MCP clients reject the server ("Protected
+  resource ... does not match expected ..."). Added `PUBLIC_URL`
+  (`config.publicUrl`) to set the advertised base URL explicitly and
+  `FORWARDED_ALLOW_IPS` (`config.forwardedAllowIps`) to trust the proxy's
+  `X-Forwarded-*` headers.
+
 - Migrated to the `mcp` python-sdk 2.x line (`mcp>=2.3.0,<3`, closes #9):
   tool handlers are now passed to the `Server` constructor (`on_list_tools` /
   `on_call_tool`), bearer-auth types are imported from

@@ -130,3 +130,15 @@ def test_returns_200_json():
 # (schema validation is intentionally skipped — jsonschema not required at
 #  test runtime; field presence is verified by the tests above)
 # ---------------------------------------------------------------------------
+
+
+# ---------------------------------------------------------------------------
+# f. PUBLIC_URL overrides the request-derived base URL (TLS-terminating proxy)
+# ---------------------------------------------------------------------------
+
+def test_public_url_overrides_base_url():
+    cfg = HttpServerConfig(raas_url="http://raas.test", public_url="https://mcp.example.com")
+    client = TestClient(_make_app(cfg))
+    body = client.get("/.well-known/oauth-protected-resource").json()
+    assert body["resource"] == "https://mcp.example.com"
+    assert body["authorization_servers"] == ["https://mcp.example.com/token"]
